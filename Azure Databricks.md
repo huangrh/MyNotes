@@ -1,3 +1,48 @@
+# unzip everything 
+
+```
+# 
+def extract_files(files): 
+    import zipfile
+    import pathlib  
+    for file in files:
+        if type(file) is not pathlib.PosixPath: 
+            file = pathlib.Path(file)
+        extract_path = file.parent/file.stem
+        if extract_path.exists():
+            print(extract_path)
+            print("File already exists")
+            continue
+        with zipfile.ZipFile(file, 'r') as zip_ref:
+            print("unzip to - ", extract_path)
+            zip_ref.extractall(extract_path)
+
+#  
+def get_zip_files(path): 
+    import pathlib
+    def get_zip_path_name(file):
+        import pathlib
+        return (pathlib.Path(str(file).replace("dbfs:/", "/dbfs/"))).parent / pathlib.Path(str(file)).stem
+
+    files           = [file for file in pathlib.Path(path).rglob('*') if file.is_file()]
+    zip_files       = [file for file in files if file.name.lower().endswith(".zip")]
+    zip_files_clean = [file for file in zip_files if not get_zip_path_name(file).exists()]
+    print(f"Found {len(files)} files in total")
+    print(f"Found {len(zip_files)} zip files")
+    print(f"Found {len(zip_files_clean)} files to unzip")
+    return zip_files_clean
+
+# Unzip all zip files: 
+path = "/dbfs/mnt/path/to/data"
+zip_files = get_zip_files(path)
+while zip_files:
+    print("Unzipping files")
+    extract_files(zip_files)
+    zip_files = get_zip_files(path)
+
+# End 
+```
+
 # Databricks Scheduling  
 - schedule.quartz_cron_expression
 ```
