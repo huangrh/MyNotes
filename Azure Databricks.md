@@ -1,3 +1,9 @@
+# Spark Read csv
+```
+def read_file(file): 
+    df = spark.read(format="csv", header="true", delimiter=",", inferSchema="false", path=file.path)
+    return df 
+ ```   
 # unzip everything 
 
 ```
